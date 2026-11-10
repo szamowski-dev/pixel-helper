@@ -1,6 +1,6 @@
 # Instrukcje repo: pixel-helper
 
-Zasady współpracy, modeli, MCP, Ponytail, commitów i artefaktów dziedzicz z globalnego `~/.codex/AGENTS.md`. Ten plik doprecyzowuje pracę z aplikacją Apple.
+Zasady współpracy, modeli, MCP, Ponytail, commitów i artefaktów dziedzicz z globalnego `~/.claude/CLAUDE.md`. Ten plik doprecyzowuje pracę z aplikacją Apple.
 
 ## Kontekst repo
 
