@@ -1,24 +1,33 @@
 function show(platform, enabled, useSettingsInsteadOfPreferences) {
-    document.body.classList.add(`platform-${platform}`);
+    const body = document.body;
+    body.classList.add(`platform-${platform}`);
 
-    if (useSettingsInsteadOfPreferences) {
-        document.getElementsByClassName('platform-mac state-on')[0].innerText = "Pixel Helper’s extension is currently on. You can turn it off in the Extensions section of Safari Settings.";
-        document.getElementsByClassName('platform-mac state-off')[0].innerText = "Pixel Helper’s extension is currently off. You can turn it on in the Extensions section of Safari Settings.";
-        document.getElementsByClassName('platform-mac state-unknown')[0].innerText = "You can turn on Pixel Helper’s extension in the Extensions section of Safari Settings.";
-        document.getElementsByClassName('platform-mac open-preferences')[0].innerText = "Quit and Open Safari Settings…";
-    }
+    const on = enabled === true;
+    body.classList.toggle("eye-opening", on && (body.classList.contains("state-off") || body.classList.contains("eye-opening")));
+    body.classList.toggle("state-on", on);
+    body.classList.toggle("state-off", enabled === false);
 
-    if (typeof enabled === "boolean") {
-        document.body.classList.toggle(`state-on`, enabled);
-        document.body.classList.toggle(`state-off`, !enabled);
-    } else {
-        document.body.classList.remove(`state-on`);
-        document.body.classList.remove(`state-off`);
-    }
+    const settings = useSettingsInsteadOfPreferences ? "Settings" : "Preferences";
+    // Unchanged text is left alone, so VoiceOver announces the title only when it changes.
+    const setText = (selector, text) => {
+        const element = document.querySelector(selector);
+        if (element.textContent !== text) {
+            element.textContent = text;
+        }
+    };
+
+    setText("h1", on ? "Pixel Helper is on" : "Turn on Pixel Helper");
+    setText("header p", on ? "Open a website and click the eye to see its pixels." : "Safari asks for your permission first.");
+    setText(".extensions-tab", `Safari ${settings}, Extensions tab`);
+    setText(".status", on ? "On" : enabled === false ? "Off" : "");
+    setText("button", on ? "Open Safari" : `Open Safari ${settings}…`);
+    setText("a", on ? "Rate Pixel Helper" : "Need help?");
+    document.querySelector("a").href = on
+        ? "macappstore://apps.apple.com/app/id6815964698?action=write-review"
+        : "https://pixel.szamowski.dev/support.html";
 }
 
-function openPreferences() {
-    webkit.messageHandlers.controller.postMessage("open-preferences");
-}
-
-document.querySelector("button.open-preferences").addEventListener("click", openPreferences);
+document.querySelector("button").addEventListener("click", () => {
+    const action = document.body.classList.contains("state-on") ? "open-safari" : "open-preferences";
+    webkit.messageHandlers.controller.postMessage(action);
+});

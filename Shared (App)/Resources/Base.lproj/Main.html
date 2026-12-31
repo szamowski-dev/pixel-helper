@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
@@ -10,11 +10,60 @@
     <script src="../Script.js" defer></script>
 </head>
 <body>
-    <img src="../Icon.png" width="128" height="128" alt="Pixel Helper Icon">
-    <p class="platform-ios">You can turn on Pixel Helper’s Safari extension in Settings.</p>
-    <p class="platform-mac state-unknown">You can turn on Pixel Helper’s extension in Safari Extensions preferences.</p>
-    <p class="platform-mac state-on">Pixel Helper’s extension is currently on. You can turn it off in Safari Extensions preferences.</p>
-    <p class="platform-mac state-off">Pixel Helper’s extension is currently off. You can turn it on in Safari Extensions preferences.</p>
-    <button class="platform-mac open-preferences">Quit and Open Safari Extensions Preferences…</button>
+    <div class="platform-ios">
+        <img src="../Icon.png" width="128" height="128" alt="Pixel Helper Icon">
+        <p>You can turn on Pixel Helper’s Safari extension in Settings.</p>
+    </div>
+
+    <main class="platform-mac">
+        <header>
+            <svg width="72" height="72" viewBox="0 0 1024 1024" fill="none" aria-hidden="true">
+                <defs><linearGradient id="tile" x1="512" y1="0" x2="512" y2="1024" gradientUnits="userSpaceOnUse"><stop stop-color="#34C97A"/><stop offset="1" stop-color="#0C8450"/></linearGradient></defs>
+                <rect width="1024" height="1024" rx="229" fill="url(#tile)"/>
+                <g class="off-only"><path d="M142.502 382.987C280.375 621.966 743.626 621.966 881.498 382.987M254.638 520.86L188.46 621.966M427.438 576.009L401.702 701.013M596.562 576.009L622.298 701.013M769.362 520.86L835.54 621.966" stroke="#fff" stroke-width="73.5319" stroke-linecap="round" stroke-linejoin="round"/></g>
+                <g class="on-only eye-open"><path fill="#fff" d="M512 200C650.982 200 774.702 284.377 899.552 495.725C905.482 505.764 905.482 518.236 899.552 528.275C774.702 739.623 650.982 824 512 824C373.019 824 249.298 739.623 124.448 528.275C118.518 518.235 118.518 505.765 124.448 495.725C249.298 284.377 373.019 200 512 200Z"/><path fill="#0D2217" d="M382 459.6C382 417.036 382 395.754 390.284 379.497C397.57 365.196 409.196 353.57 423.497 346.284C439.754 338 461.036 338 503.6 338H580.4C622.964 338 644.246 338 660.503 346.284C674.804 353.57 686.43 365.196 693.716 379.497C702 395.754 702 417.036 702 459.6V536.4C702 578.964 702 600.246 693.716 616.503C686.43 630.804 674.804 642.43 660.503 649.716C644.246 658 622.964 658 580.4 658H503.6C461.036 658 439.754 658 423.497 649.716C409.196 642.43 397.57 630.804 390.284 616.503C382 600.246 382 578.964 382 536.4V459.6Z"/><path fill="#fff" d="M562 430.4C562 416.959 562 410.238 564.616 405.104C566.917 400.588 570.588 396.917 575.104 394.616C580.238 392 586.959 392 600.4 392H609.6C623.041 392 629.762 392 634.896 394.616C639.412 396.917 643.083 400.588 645.384 405.104C648 410.238 648 416.959 648 430.4V439.6C648 453.041 648 459.762 645.384 464.896C643.083 469.412 639.412 473.083 634.896 475.384C629.762 478 623.041 478 609.6 478H600.4C586.959 478 580.238 478 575.104 475.384C570.588 473.083 566.917 469.412 564.616 464.896C562 459.762 562 453.041 562 439.6V430.4Z"/></g>
+            </svg>
+            <div aria-live="polite">
+                <h1>Turn on Pixel Helper</h1>
+                <p>Safari asks for your permission first.</p>
+            </div>
+        </header>
+
+        <div class="card">
+            <ol role="list">
+                <li>
+                    <span class="number off-only" aria-hidden="true">1</span>
+                    <span class="number check on-only" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"><path d="M13.3333 4L5.99996 11.3333L2.66663 8"/></svg></span>
+                    <div><strong>Turn on the extension</strong><span class="extensions-tab">Safari Settings, Extensions tab</span></div>
+                    <em class="status"></em>
+                </li>
+                <li>
+                    <span class="number" aria-hidden="true">2</span>
+                    <div><strong>Allow it on websites</strong><span>Choose every website, or only the ones you work on</span></div>
+                </li>
+                <li>
+                    <span class="number" aria-hidden="true">3</span>
+                    <div><strong>Click the eye</strong><span>It sits next to the address field</span></div>
+                </li>
+            </ol>
+            <div class="toolbar" aria-hidden="true">
+                <div class="extension">
+                    <svg class="off-only" width="20" height="20" viewBox="0 0 32 32" fill="none"><path d="M2.65527 16C7.19246 8.89602 11.4628 6.40002 16 6.40002C20.5371 6.40002 24.8074 8.89602 29.3446 16C24.8074 23.104 20.5371 25.6 16 25.6C11.4628 25.6 7.19246 23.104 2.65527 16Z" stroke-width="2.58723" stroke-linejoin="round" stroke="currentColor"/></svg>
+                    <svg class="on-only" width="20" height="20" viewBox="0 0 32 32" fill="none"><path d="M2.65527 16C7.19246 8.89602 11.4628 6.40002 16 6.40002C20.5371 6.40002 24.8074 8.89602 29.3446 16C24.8074 23.104 20.5371 25.6 16 25.6C11.4628 25.6 7.19246 23.104 2.65527 16Z" stroke-width="2.58723" stroke-linejoin="round" stroke="currentColor"/><path d="M18.1788 12.2554H13.8213C12.9565 12.2554 12.2554 12.9565 12.2554 13.8213V18.1788C12.2554 19.0436 12.9565 19.7447 13.8213 19.7447H18.1788C19.0436 19.7447 19.7447 19.0436 19.7447 18.1788V13.8213C19.7447 12.9565 19.0436 12.2554 18.1788 12.2554Z" fill="currentColor"/></svg>
+                    <b class="on-only">2</b>
+                </div>
+                <div class="address">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"><path d="M2.66669 4H13.3334M2.66669 8H13.3334M2.66669 12H9.33335"/></svg>
+                    <span>yourwebsite.com</span>
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8C14 9.18669 13.6481 10.3467 12.9888 11.3334C12.3295 12.3201 11.3925 13.0892 10.2961 13.5433C9.19975 13.9974 7.99335 14.1162 6.82946 13.8847C5.66558 13.6532 4.59648 13.0818 3.75736 12.2426C2.91825 11.4035 2.3468 10.3344 2.11529 9.17054C1.88378 8.00666 2.0026 6.80026 2.45673 5.7039C2.91085 4.60754 3.67989 3.67047 4.66658 3.01118C5.65328 2.35189 6.81331 2 8 2C9.68 2 11.2867 2.66667 12.4933 3.82667L14 5.33333"/><path d="M14 2V5.33333H10.6666"/></svg>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <a href="https://pixel.szamowski.dev/support.html">Need help?</a>
+            <button type="button">Open Safari Settings…</button>
+        </footer>
+    </main>
 </body>
 </html>

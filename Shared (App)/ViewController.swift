@@ -29,6 +29,14 @@ class ViewController: PlatformViewController, WKNavigationDelegate, WKScriptMess
 
 #if os(iOS)
         self.webView.scrollView.isScrollEnabled = false
+#elseif os(macOS)
+        // Hidden until the page is ready, so a dark window never flashes white.
+        webView.isHidden = true
+
+        let titleBarHeight: CGFloat = 40
+        view.addSubview(TitleBarDragView(frame: NSRect(x: 0, y: view.bounds.height - titleBarHeight, width: view.bounds.width, height: titleBarHeight)))
+
+        NotificationCenter.default.addObserver(self, selector: #selector(refreshState), name: NSApplication.didBecomeActiveNotification, object: nil)
 #endif
 
         self.webView.configuration.userContentController.add(self, name: "controller")
@@ -40,42 +48,97 @@ class ViewController: PlatformViewController, WKNavigationDelegate, WKScriptMess
 #if os(iOS)
         webView.evaluateJavaScript("show('ios')")
 #elseif os(macOS)
-        webView.evaluateJavaScript("show('mac')")
+        show(enabled: nil)
+        refreshState()
+#endif
+    }
 
-        SFSafariExtensionManager.getStateOfSafariExtension(withIdentifier: extensionBundleIdentifier) { (state, error) in
-            guard let state = state, error == nil else {
-                // Insert code to inform the user that something went wrong.
-                return
-            }
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
+        guard let url = navigationAction.request.url else { return .cancel }
 
-            DispatchQueue.main.async {
-                if #available(macOS 13, *) {
-                    webView.evaluateJavaScript("show('mac', \(state.isEnabled), true)")
-                } else {
-                    webView.evaluateJavaScript("show('mac', \(state.isEnabled), false)")
-                }
-            }
+        if url.isFileURL {
+            return .allow
+        }
+
+#if os(macOS)
+        if navigationAction.navigationType == .linkActivated, ["https", "macappstore"].contains(url.scheme) {
+            NSWorkspace.shared.open(url)
         }
 #endif
+        return .cancel
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
 #if os(macOS)
-        if (message.body as! String != "open-preferences") {
-            return
-        }
+        switch message.body as? String {
+        case "open-preferences":
+            SFSafariApplication.showPreferencesForExtension(withIdentifier: extensionBundleIdentifier) { error in
+                guard error != nil else { return }
 
-        SFSafariApplication.showPreferencesForExtension(withIdentifier: extensionBundleIdentifier) { error in
-            guard error == nil else {
-                // Insert code to inform the user that something went wrong.
-                return
+                DispatchQueue.main.async {
+                    self.openSafari()
+                }
             }
-
-            DispatchQueue.main.async {
-                NSApp.terminate(self)
-            }
+        case "open-safari":
+            openSafari()
+        default:
+            break
         }
 #endif
     }
 
+#if os(macOS)
+    override func viewWillAppear() {
+        super.viewWillAppear()
+
+        // Same as the page background in Style.css.
+        view.window?.backgroundColor = NSColor(name: nil) { appearance in
+            appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+                ? NSColor(srgbRed: 28 / 255, green: 28 / 255, blue: 30 / 255, alpha: 1)
+                : .white
+        }
+    }
+
+    @objc private func refreshState() {
+        SFSafariExtensionManager.getStateOfSafariExtension(withIdentifier: extensionBundleIdentifier) { state, error in
+            let enabled = error == nil ? state?.isEnabled : nil
+
+            DispatchQueue.main.async {
+                self.show(enabled: enabled)
+            }
+        }
+    }
+
+    /// `nil` means Safari did not tell us whether the extension is on.
+    private func show(enabled: Bool?) {
+        var useSettings = false
+        if #available(macOS 13, *) {
+            useSettings = true
+        }
+
+        webView.evaluateJavaScript("show('mac', \(enabled.map { "\($0)" } ?? "null"), \(useSettings))") { _, _ in
+            self.webView.isHidden = false
+        }
+    }
+
+    private func openSafari() {
+        guard let safari = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Safari") else { return }
+
+        NSWorkspace.shared.openApplication(at: safari, configuration: NSWorkspace.OpenConfiguration())
+    }
+#endif
+
 }
+
+#if os(macOS)
+/// The web view reaches under the title bar, so this strip keeps the window draggable there.
+private final class TitleBarDragView: NSView {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
+        true
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        window?.performDrag(with: event)
+    }
+}
+#endif
