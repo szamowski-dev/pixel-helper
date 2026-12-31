@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pixel Helper</title>
+    <link rel="stylesheet" href="popup.css">
+    <script src="popup.js" defer></script>
+</head>
+<body>
+    <header hidden>
+        <div>
+            <h1 id="host"></h1>
+            <p id="summary"></p>
+        </div>
+        <button type="button" id="copy-all" aria-label="Copy all events" title="Copy all events" hidden>
+            <svg class="copy-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.66671 5.33333H13.3334C14.0698 5.33333 14.6667 5.93029 14.6667 6.66667V13.3333C14.6667 14.0697 14.0698 14.6667 13.3334 14.6667H6.66671C5.93033 14.6667 5.33337 14.0697 5.33337 13.3333V6.66667C5.33337 5.93029 5.93033 5.33333 6.66671 5.33333Z"/><path d="M2.66671 10.6667C1.93337 10.6667 1.33337 10.0667 1.33337 9.33333V2.66667C1.33337 1.93333 1.93337 1.33333 2.66671 1.33333H9.33337C10.0667 1.33333 10.6667 1.93333 10.6667 2.66667"/></svg>
+            <svg class="check-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.3333 4L5.99996 11.3333L2.66663 8"/></svg>
+        </button>
+    </header>
+    <main>
+        <div id="list" hidden></div>
+        <section class="state" id="state-empty" hidden>
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2.65527 16C7.19246 8.89602 11.4628 6.40002 16 6.40002C20.5371 6.40002 24.8074 8.89602 29.3446 16C24.8074 23.104 20.5371 25.6 16 25.6C11.4628 25.6 7.19246 23.104 2.65527 16Z" stroke-width="2.58723"/></svg>
+            <div>
+                <h2>No pixels on this page</h2>
+                <p>Checked for Google, Meta, TikTok, Reddit and X.<br>Some sites wait until you accept cookies.</p>
+            </div>
+            <button type="button" class="reload">Reload page</button>
+        </section>
+        <section class="state" id="state-blocked" hidden>
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2.31494 13.549C7.42132 22.4 24.5788 22.4 29.6852 13.549M6.46813 18.6553L4.01707 22.4M12.8681 20.6979L11.9149 25.3277M19.132 20.6979L20.0852 25.3277M25.532 18.6553L27.983 22.4" stroke-width="2.7234"/></svg>
+            <div>
+                <h2>Pixel Helper can’t see this page yet</h2>
+                <p>Reload the page. If this stays, allow the site:</p>
+            </div>
+            <ol>
+                <li>Open Safari Settings, then Extensions.</li>
+                <li>Select Pixel Helper and click Edit Websites.</li>
+                <li>Set this site to Allow and reload it.</li>
+            </ol>
+            <button type="button" class="reload">Reload page</button>
+        </section>
+        <section class="state" id="state-web" hidden>
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2.65527 16C7.19246 8.89602 11.4628 6.40002 16 6.40002C20.5371 6.40002 24.8074 8.89602 29.3446 16C24.8074 23.104 20.5371 25.6 16 25.6C11.4628 25.6 7.19246 23.104 2.65527 16Z" stroke-width="2.58723"/></svg>
+            <div>
+                <h2>Open a website to check its pixels</h2>
+                <p>Pixel Helper works on http and https pages.<br>Already on one? Allow it in<br>Safari Settings, under Extensions.</p>
+            </div>
+        </section>
+    </main>
+    <footer hidden></footer>
+    <span id="status" role="status"></span>
+</body>
+</html>
