@@ -1,40 +1,72 @@
+<img src="docs/icon.png" width="72" height="72" alt="">
+
 # Pixel Helper for Safari
 
-An open-source Safari extension that shows the tracking pixels detected on the current website. Select a provider icon to inspect its pixel IDs and observed events. The toolbar badge shows a per-tab count, and the popup has a light/dark switch.
+See which tracking pixels a page fires. Pixel Helper is an open-source Safari extension for Mac that finds Google, Meta, TikTok, Reddit and X pixels and shows their IDs, events, values and times.
 
-It currently recognizes Google tags, Meta Pixel, X Pixel, Reddit Pixel, and TikTok Pixel. Safari asks you to grant website access before the extension can inspect a page. Reload the page after granting access.
+**[Get it on the Mac App Store](https://apps.apple.com/app/apple-store/id6815964698?pt=128724444&ct=Github&mt=8)** · [Website](https://pixel.szamowski.dev/) · [Support](https://pixel.szamowski.dev/support.html) · [Privacy](https://pixel.szamowski.dev/privacy.html)
 
-![Pixel Helper in Safari showing a Google tag and conversion request details](docs/pixel-helper-safari.png)
+![Pixel Helper popup in Safari with a Google tag and a Meta pixel](docs/og.png)
 
-## Download
+## What it shows
 
-Pixel Helper is now available on the Mac App Store. [Download Pixel Helper](https://apps.apple.com/app/apple-store/id6815964698?pt=128724444&ct=Github&mt=8).
+Click the eye in the toolbar to see one list, grouped by platform and pixel ID. Click an event to see its details or to copy it. The badge counts the pixels on the page: one for each platform and ID.
+
+| Platform | Events | Values and other data |
+| --- | --- | --- |
+| Google tag: Google Ads and Analytics 4, also when it is served from the site's own domain | Names. Events sent together in one request appear as "Batch of events" | Yes, except in a batch |
+| Meta Pixel | Names | Yes |
+| TikTok Pixel | Only how many were sent | No |
+| Reddit Pixel | Names | Almost never |
+| X Pixel | Event IDs | Yes |
+
+Pixel Helper reads the addresses of requests, not their bodies. TikTok, for example, keeps event names and values in the body. It doesn't see events sent from a server, and a sent request doesn't prove that the platform accepted it.
+
+Everything stays in Safari on your Mac. There is no account and no analytics, and nothing is sent or saved.
 
 ## Build from source
 
-1. Open `Pixel Helper.xcodeproj` in Xcode.
-2. Select the `Pixel Helper (macOS)` scheme and your Mac as the destination, then build and run the app.
-3. Enable Pixel Helper in Safari → Settings → Extensions and allow access to the websites you want to inspect.
+1. Open `Pixel Helper.xcodeproj` in Xcode 26 or later.
+2. Choose your own team for both targets in Signing & Capabilities.
+3. Run the `Pixel Helper (macOS)` scheme.
+4. Turn on Pixel Helper in Safari → Settings → Extensions and allow the websites you want to check. If a page was already open and the list is empty, reload it.
 
-To distribute a build outside the App Store, use your own Apple signing and notarization setup where applicable. The source is free under the [MIT License](LICENSE).
+To try the extension without Xcode, open Safari → Settings → Developer, click **Add Temporary Extension…** and choose `Shared (Extension)/Resources`. Safari removes it after 24 hours or when you quit.
 
-## What the results mean
+## How it works
 
-Pixel Helper observes resource request URLs locally in the browser. It does not send browsing data to our servers. It shows URL parameter names and values from observed requests. A detected configuration, such as Reddit's pixel config request, means the pixel is installed; it does not prove an event was sent. For beacons that put details in a POST body, such as X, the pixel ID and event name may be unavailable. The extension cannot confirm delivery or inspect server-side Conversion API events.
+| Path | What it does |
+| --- | --- |
+| `Shared (Extension)/Resources/content.js` | Reads request addresses with the Resource Timing API and recognizes the five platforms |
+| `Shared (Extension)/Resources/background.js` | Sets the badge and the toolbar icon of each tab |
+| `Shared (Extension)/Resources/popup.*` | Shows the list |
+| `Shared (App)`, `macOS (App)` | The start window that explains how to turn the extension on |
+| `docs` | The website, published with GitHub Pages. `docs/demo` is the real popup with sample data |
 
-The toolbar badge counts distinct detected provider and pixel ID pairs on the current tab. It clears on a new page with no detected pixels.
-
-## App icon
-
-`AppIcon.icon` is the editable Icon Composer document for the macOS host app. The app icon asset catalog also contains a PNG fallback. Safari's toolbar and extension icons are separate PNGs in `Shared (Extension)/Resources/images/`, generated from an Icon Composer export.
-
-## Development
-
-Run the parser and badge check with:
+Run both checks before you open a pull request. They need only Node.js:
 
 ```sh
-node tests/pixel-events.test.cjs
+node tests/pixel-events.test.cjs  # detection, badge count and popup
+node tests/site-demo.test.cjs     # the website demo matches the popup
 ```
 
-This project is independent and is not affiliated with Google, Meta, X, Reddit, TikTok, or Apple.
-The provider marks in the popup come from [Simple Icons](https://simpleicons.org/) (CC0); brand names and logos remain their owners' trademarks.
+After you change the popup, update the website demo:
+
+```sh
+cp "Shared (Extension)/Resources/"popup.{html,css} docs/demo/
+cat docs/demo/sample.js "Shared (Extension)/Resources/popup.js" > docs/demo/popup.js
+```
+
+## Icons
+
+`AppIcon.icon` opens in Icon Composer. The eye, the pixel and its highlight are separate SVG layers. The asset catalog holds PNG copies for older macOS versions.
+
+The toolbar icons are in `Shared (Extension)/Resources/images`: `toolbar-*.png` is an empty eye and `toolbar-pixel-*.png` is an eye with a pixel, shown when the page has one. They use a single color so Safari can tint them.
+
+## Help and ideas
+
+Does Pixel Helper miss a pixel or show something wrong? [Open an issue](https://github.com/szamowski-dev/pixel-helper/issues). Issues are public, so remove private addresses and values first.
+
+## License
+
+[MIT](LICENSE). Pixel Helper is independent and is not affiliated with Google, Meta, TikTok, Reddit, X or Apple. The platform marks come from [Simple Icons](https://simpleicons.org/) (CC0). Names and logos belong to their owners.
